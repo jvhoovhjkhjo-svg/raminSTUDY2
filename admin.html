@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123c34">
+  <title>RaminSTUDY — Admin dashboard</title>
+  <style>
+    :root { --ink:#172923; --muted:#68766f; --paper:#f5f7f2; --surface:#fff; --forest:#123c34; --green:#176b57; --lime:#dff38b; --peach:#ffcdb8; --line:#dfe5dc; --red:#b5443c; --shadow:0 18px 45px rgba(20,47,39,.09); }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.55; }
+    button,input,textarea,select { font:inherit; }
+    button,a { -webkit-tap-highlight-color:transparent; }
+    button { cursor:pointer; }
+    a { color:inherit; text-decoration:none; }
+    svg { display:block; }
+    h1,h2,h3,p { margin-top:0; }
+    .icon { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+    .svg-sprite { position:absolute; width:0; height:0; overflow:hidden; }
+    :focus-visible { outline:3px solid #d39b22; outline-offset:3px; }
+    .button { min-height:43px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 17px; border:1px solid transparent; border-radius:11px; font-size:13px; font-weight:750; transition:transform .18s,background .18s; }
+    .button:hover { transform:translateY(-1px); }
+    .button:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+    .button-primary { background:var(--forest); color:white; }
+    .button-primary:hover { background:#1b4d43; }
+    .button-lime { background:var(--lime); color:var(--forest); }
+    .button-outline { background:white; border-color:var(--line); color:var(--ink); }
+    .button-danger { background:#fff1ef; border-color:#f1d4d0; color:var(--red); }
+    .button-small { min-height:34px; padding:7px 11px; border-radius:8px; font-size:11px; }
+    .icon-button { width:35px; height:35px; display:grid; place-items:center; padding:0; border:1px solid var(--line); border-radius:9px; background:white; color:#53645b; }
+    .icon-button:hover { color:var(--green); border-color:#a9bdb0; }
+    .icon-button.danger:hover { color:var(--red); border-color:#e2aaa3; }
+    .icon-button .icon { width:16px; height:16px; }
+
+    .login-screen { min-height:100vh; display:grid; place-items:center; padding:30px 18px; background:radial-gradient(circle at 15% 15%,rgba(223,243,139,.2),transparent 28%),radial-gradient(circle at 85% 85%,rgba(255,205,184,.15),transparent 26%),var(--forest); }
+    .login-card { width:min(100%,440px); padding:38px; border-radius:24px; background:white; box-shadow:0 30px 90px rgba(0,0,0,.25); }
+    .brand { display:flex; align-items:center; gap:11px; font-size:20px; font-weight:800; letter-spacing:-.5px; }
+    .brand-mark { width:39px; height:39px; display:grid; place-items:center; border-radius:12px; background:var(--forest); color:var(--lime); }
+    .brand-mark .icon { width:23px; height:23px; }
+    .login-card .brand { margin-bottom:34px; }
+    .login-kicker,.eyebrow { margin-bottom:9px; color:var(--green); font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+    .login-card h1 { margin-bottom:9px; font-family:Georgia,serif; font-size:37px; line-height:1.15; font-weight:500; letter-spacing:-1px; }
+    .login-card > p { margin-bottom:25px; color:var(--muted); font-size:13px; }
+    .login-card .button { width:100%; margin-top:5px; }
+    .login-back { display:block; margin-top:22px; color:var(--muted); text-align:center; font-size:12px; }
+    .form-message { margin:12px 0 0; padding:11px 13px; border-radius:9px; background:#fff1ef; color:#983a34; font-size:12px; }
+    .setup-box { margin-bottom:20px; padding:15px; border:1px solid #e3d8ac; border-radius:11px; background:#fff9e6; color:#685b2d; font-size:12px; }
+    .setup-box strong { display:block; margin-bottom:4px; }
+
+    .admin-layout { min-height:100vh; display:grid; grid-template-columns:245px 1fr; }
+    .sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; padding:27px 18px 20px; background:var(--forest); color:white; }
+    .sidebar .brand { padding:0 9px 28px; }
+    .sidebar .brand-mark { background:var(--lime); color:var(--forest); }
+    .sidebar-label { margin:10px 12px 9px; color:#90aaa1; font-size:9px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+    .side-nav { display:grid; gap:5px; }
+    .side-link { width:100%; display:flex; align-items:center; gap:11px; padding:12px 13px; border:0; border-radius:10px; background:transparent; color:#b8cac3; text-align:left; font-size:13px; font-weight:650; }
+    .side-link:hover { background:rgba(255,255,255,.06); color:white; }
+    .side-link.active { background:var(--lime); color:var(--forest); }
+    .sidebar-bottom { display:grid; gap:5px; margin-top:auto; padding-top:20px; border-top:1px solid rgba(255,255,255,.1); }
+    .admin-main { min-width:0; padding:0 38px 55px; }
+    .topbar { min-height:83px; display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:35px; border-bottom:1px solid var(--line); }
+    .topbar-title { margin:0; font-size:14px; font-weight:750; }
+    .account { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:11px; }
+    .account-dot { width:32px; height:32px; display:grid; place-items:center; border-radius:50%; background:var(--lime); color:var(--forest); font-weight:800; text-transform:uppercase; }
+    .page-head { display:flex; align-items:end; justify-content:space-between; gap:25px; margin-bottom:27px; }
+    .page-head h1 { margin:0 0 7px; font-family:Georgia,serif; font-size:37px; line-height:1.15; font-weight:500; letter-spacing:-1.1px; }
+    .page-head p { margin:0; color:var(--muted); font-size:12px; }
+    .head-actions { display:flex; flex-wrap:wrap; gap:9px; }
+    .panel { padding:24px; border:1px solid var(--line); border-radius:17px; background:white; }
+    .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:25px; }
+    .stat-card { padding:22px; border:1px solid var(--line); border-radius:16px; background:white; }
+    .stat-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; color:var(--muted); font-size:11px; font-weight:650; }
+    .stat-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:11px; background:#eef3eb; color:var(--green); }
+    .stat-card strong { display:block; margin-bottom:3px; font-family:Georgia,serif; font-size:32px; font-weight:500; }
+    .stat-card small { color:var(--muted); font-size:10px; }
+    .welcome-panel { display:flex; align-items:center; justify-content:space-between; gap:25px; margin-bottom:25px; padding:27px; border-radius:18px; background:var(--lime); }
+    .welcome-panel h2 { margin-bottom:6px; font-family:Georgia,serif; font-size:26px; font-weight:500; }
+    .welcome-panel p { margin:0; color:#4b6258; font-size:12px; }
+    .welcome-actions { display:flex; flex-wrap:wrap; gap:8px; flex:0 0 auto; }
+    .panel-title { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:18px; }
+    .panel-title h2 { margin:0; font-size:16px; }
+    .panel-title p { margin:3px 0 0; color:var(--muted); font-size:11px; }
+
+    .form-section { margin-bottom:28px; padding-bottom:27px; border-bottom:1px solid var(--line); }
+    .form-section:last-of-type { border-bottom:0; }
+    .form-section h2 { margin-bottom:5px; font-size:16px; }
+    .form-section > p { margin-bottom:19px; color:var(--muted); font-size:11px; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .form-grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .field { display:grid; gap:6px; min-width:0; }
+    .field.full { grid-column:1/-1; }
+    .field label,.field-label { color:#42534b; font-size:11px; font-weight:750; }
+    .field small { color:var(--muted); font-size:10px; }
+    input[type="text"],input[type="email"],input[type="password"],input[type="number"],input[type="url"],textarea,select { width:100%; min-width:0; border:1px solid #d8dfd5; border-radius:10px; background:#fff; color:var(--ink); padding:11px 12px; outline:0; font-size:13px; transition:border .18s,box-shadow .18s; }
+    input:focus,textarea:focus,select:focus { border-color:#7ca28e; box-shadow:0 0 0 3px rgba(23,107,87,.09); }
+    textarea { min-height:100px; resize:vertical; line-height:1.6; }
+    textarea.tall { min-height:145px; }
+    input[type="color"] { width:100%; height:44px; padding:4px; border:1px solid #d8dfd5; border-radius:10px; background:white; cursor:pointer; }
+    input[type="file"] { width:100%; padding:10px; border:1px dashed #b9c8bb; border-radius:10px; background:#fafbf8; color:var(--muted); font-size:11px; }
+    .check-row { display:flex; align-items:flex-start; gap:10px; padding:12px; border:1px solid var(--line); border-radius:10px; background:#fafbf8; }
+    .check-row.full { grid-column:1/-1; }
+    .check-row input { width:17px; height:17px; margin:2px 0 0; accent-color:var(--green); }
+    .check-row strong { display:block; font-size:12px; }
+    .check-row small { display:block; color:var(--muted); font-size:10px; }
+    .form-actions { display:flex; align-items:center; gap:10px; margin-top:23px; }
+    .hint { margin:10px 0 0; color:var(--muted); font-size:10px; }
+
+    .search-box { position:relative; width:min(100%,310px); }
+    .search-box .icon { position:absolute; left:12px; top:12px; color:#7b8881; }
+    .search-box input { padding-left:39px; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:white; }
+    table { width:100%; border-collapse:collapse; min-width:690px; }
+    th { padding:13px 16px; border-bottom:1px solid var(--line); background:#f7f9f5; color:#6e7c74; font-size:9px; font-weight:800; letter-spacing:1px; text-align:left; text-transform:uppercase; }
+    td { padding:15px 16px; border-bottom:1px solid #edf0eb; font-size:12px; vertical-align:middle; }
+    tr:last-child td { border-bottom:0; }
+    .table-title { max-width:280px; }
+    .table-title strong { display:block; margin-bottom:3px; font-size:12px; }
+    .table-title small { display:block; overflow:hidden; color:var(--muted); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+    .row-actions { display:flex; gap:6px; justify-content:flex-end; }
+    .badge { display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border-radius:20px; background:#e6f1e9; color:#27654f; font-size:9px; font-weight:750; white-space:nowrap; }
+    .badge.draft { background:#f1f0eb; color:#6e736b; }
+    .badge.pdf { background:#fff0e9; color:#a3563a; }
+    .subject-cell { display:flex; align-items:center; gap:9px; }
+    .color-dot { width:25px; height:25px; flex:0 0 auto; border:1px solid rgba(0,0,0,.06); border-radius:8px; }
+    .empty { padding:45px 20px; text-align:center; color:var(--muted); font-size:12px; }
+    .empty strong { display:block; margin-bottom:5px; color:var(--ink); font-size:16px; }
+    .current-pdf { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:12px; border-radius:10px; background:#eef4ec; font-size:11px; }
+    .current-pdf a { overflow:hidden; color:var(--green); font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+
+    dialog { width:min(calc(100% - 28px),760px); max-height:90vh; margin:auto; padding:0; overflow:auto; border:0; border-radius:20px; color:var(--ink); box-shadow:0 30px 100px rgba(0,0,0,.28); }
+    dialog.small { width:min(calc(100% - 28px),520px); }
+    dialog::backdrop { background:rgba(8,28,23,.68); backdrop-filter:blur(4px); }
+    .dialog-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px 26px; border-bottom:1px solid var(--line); background:white; }
+    .dialog-head h2 { margin:0; font-family:Georgia,serif; font-size:25px; font-weight:500; }
+    .dialog-body { padding:25px 26px 28px; }
+    .dialog-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:24px; padding-top:20px; border-top:1px solid var(--line); }
+    .toast { position:fixed; z-index:100; left:50%; bottom:24px; max-width:calc(100% - 30px); padding:12px 18px; border-radius:10px; background:var(--ink); color:white; box-shadow:0 12px 35px rgba(0,0,0,.22); opacity:0; pointer-events:none; transform:translate(-50%,15px); font-size:12px; font-weight:650; transition:.2s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .toast.error { background:#963d36; }
+    .loading { opacity:.6; pointer-events:none; }
+
+    @media (max-width:1000px) { .admin-main{padding:0 24px 45px}.form-grid.three{grid-template-columns:1fr 1fr}.welcome-panel{align-items:flex-start;flex-direction:column}.stats-grid{gap:10px}.stat-card{padding:18px} }
+    @media (max-width:780px) {
+      .admin-layout { display:block; }
+      .sidebar { position:static; width:100%; height:auto; padding:18px; }
+      .sidebar .brand { padding:0 3px 17px; }
+      .sidebar-label,.sidebar-bottom { display:none; }
+      .side-nav { display:flex; overflow-x:auto; gap:6px; }
+      .side-link { width:auto; flex:0 0 auto; padding:9px 12px; font-size:11px; }
+      .side-link .icon { width:16px; height:16px; }
+      .admin-main { padding:0 16px 40px; }
+      .topbar { min-height:65px; margin-bottom:25px; }
+      .account span:not(.account-dot) { display:none; }
+      .page-head { align-items:flex-start; flex-direction:column; }
+      .page-head h1 { font-size:32px; }
+      .stats-grid { grid-template-columns:1fr; }
+      .stat-card { display:flex; align-items:center; justify-content:space-between; }
+      .stat-top { margin:0; }
+      .stat-card > div:last-child { text-align:right; }
+      .stat-card strong { font-size:27px; }
+      .form-grid,.form-grid.three { grid-template-columns:1fr; }
+      .panel { padding:18px; }
+      .search-box { width:100%; }
+      .dialog-head { padding:18px; }
+      .dialog-body { padding:20px 18px; }
+    }
+    @media (max-width:480px) { .login-card{padding:28px 22px}.head-actions{width:100%}.head-actions .button{flex:1}.welcome-actions{width:100%}.welcome-actions .button{flex:1}.dialog-actions .button{flex:1} }
+  </style>
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M3 5.5c3.6-.8 6.5-.1 9 2.1 2.5-2.2 5.4-2.9 9-2.1v13c-3.6-.8-6.5-.1-9 2.1-2.5-2.2-5.4-2.9-9-2.1v-13Z"/><path d="M12 7.6v13"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5M9 12h6M9 16h6"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13v7H4V6h7"/></symbol>
+    <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 14v7h16v-7"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  </svg>
+
+  <section class="login-screen" id="loginView">
+    <div class="login-card">
+      <a class="brand" href="index.html"><span class="brand-mark"><svg class="icon"><use href="#icon-book"></use></svg></span><span>RaminSTUDY Admin</span></a>
+      <div class="setup-box" id="setupNotice" hidden><strong>Supabase setup is required.</strong>Add your Project URL and public anon key to <code>supabase-config.js</code>, then reload this page. See <code>README.md</code> for the steps.</div>
+      <p class="login-kicker">Website management</p>
+      <h1>Welcome back.</h1>
+      <p>Sign in with your approved admin account to edit the website and manage study materials.</p>
+      <form id="loginForm">
+        <div class="field" style="margin-bottom:14px"><label for="loginEmail">Admin email</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com"></div>
+        <div class="field" style="margin-bottom:17px"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your admin password"></div>
+        <button class="button button-primary" id="loginButton" type="submit">Sign in securely</button>
+        <p class="form-message" id="loginMessage" role="alert" hidden></p>
+      </form>
+      <a class="login-back" href="index.html">← Return to the student website</a>
+    </div>
+  </section>
+
+  <div class="admin-layout" id="adminApp" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark"><svg class="icon"><use href="#icon-book"></use></svg></span><span>RaminSTUDY</span></a>
+      <p class="sidebar-label">Manage website</p>
+      <nav class="side-nav" aria-label="Admin sections">
+        <button class="side-link active" type="button" data-tab="overview"><svg class="icon"><use href="#icon-grid"></use></svg>Overview</button>
+        <button class="side-link" type="button" data-tab="appearance"><svg class="icon"><use href="#icon-settings"></use></svg>Text & appearance</button>
+        <button class="side-link" type="button" data-tab="subjects"><svg class="icon"><use href="#icon-layers"></use></svg>Subjects</button>
+        <button class="side-link" type="button" data-tab="materials"><svg class="icon"><use href="#icon-file"></use></svg>Study materials</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <a class="side-link" href="index.html" target="_blank" rel="noopener"><svg class="icon"><use href="#icon-external"></use></svg>View student website</a>
+        <button class="side-link" id="signOutButton" type="button"><svg class="icon"><use href="#icon-logout"></use></svg>Sign out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="topbar"><p class="topbar-title" id="topbarTitle">Admin overview</p><div class="account"><span class="account-dot" id="adminInitial">A</span><span id="adminEmail">Admin</span><button class="icon-button" id="mobileSignOut" type="button" aria-label="Sign out"><svg class="icon"><use href="#icon-logout"></use></svg></button></div></header>
+
+      <section class="tab-panel" id="tab-overview">
+        <div class="page-head"><div><p class="eyebrow">Dashboard</p><h1>Your website at a glance.</h1><p>Manage content and see what is available to students.</p></div><div class="head-actions"><button class="button button-primary" type="button" data-quick-action="material"><svg class="icon"><use href="#icon-plus"></use></svg>Add study material</button></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Study materials</span><span class="stat-icon"><svg class="icon"><use href="#icon-file"></use></svg></span></div><div><strong id="materialCount">0</strong><small id="publishedCount">0 published</small></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Subject sections</span><span class="stat-icon"><svg class="icon"><use href="#icon-layers"></use></svg></span></div><div><strong id="subjectCount">0</strong><small>Shown on your website</small></div></article>
+          <article class="stat-card"><div class="stat-top"><span>PDF materials</span><span class="stat-icon"><svg class="icon"><use href="#icon-upload"></use></svg></span></div><div><strong id="pdfCount">0</strong><small>Ready to open and download</small></div></article>
+        </div>
+        <div class="welcome-panel"><div><h2>Make a change without code.</h2><p>Edit text and colours, organise subjects, or upload a new PDF in a few clicks.</p></div><div class="welcome-actions"><button class="button button-primary" type="button" data-quick-action="appearance">Edit website text</button><button class="button button-outline" type="button" data-quick-action="subject">Add subject</button></div></div>
+        <div class="panel"><div class="panel-title"><div><h2>Recently added materials</h2><p>Your five newest study resources.</p></div><button class="button button-outline button-small" type="button" data-quick-action="materials">View all</button></div><div id="recentMaterials"></div></div>
+      </section>
+
+      <section class="tab-panel" id="tab-appearance" hidden>
+        <div class="page-head"><div><p class="eyebrow">Customise your site</p><h1>Text & appearance.</h1><p>Update the words, colours and visible sections on the student website.</p></div></div>
+        <form class="panel" id="settingsForm">
+          <div class="form-section"><h2>Website identity</h2><p>This name appears in the header, footer and browser tab.</p><div class="form-grid"><div class="field full"><label for="settingSiteName">Website name</label><input id="settingSiteName" type="text" maxlength="80" required></div><div class="field full"><label for="settingFooterTagline">Footer description</label><textarea id="settingFooterTagline"></textarea></div></div></div>
+          <div class="form-section"><h2>Homepage hero</h2><p>The large welcome area students see first.</p><div class="form-grid"><div class="field full"><label for="settingHeroEyebrow">Small top label</label><input id="settingHeroEyebrow" type="text" maxlength="100"></div><div class="field"><label for="settingHeroTitle">Main heading</label><input id="settingHeroTitle" type="text" maxlength="140" required></div><div class="field"><label for="settingHeroHighlight">Highlighted words</label><input id="settingHeroHighlight" type="text" maxlength="80" required></div><div class="field full"><label for="settingHeroDescription">Introduction</label><textarea id="settingHeroDescription"></textarea></div></div></div>
+          <div class="form-section"><h2>Section headings</h2><p>Change the titles above the subject cards and resource library.</p><div class="form-grid"><div class="field"><label for="settingSubjectsTitle">Subjects heading</label><input id="settingSubjectsTitle" type="text" maxlength="140"></div><div class="field"><label for="settingLibraryTitle">Library heading</label><input id="settingLibraryTitle" type="text" maxlength="140"></div></div></div>
+          <div class="form-section"><h2>Benefit strip</h2><p>Edit the three small feature items shown directly below the homepage hero.</p><div class="form-grid"><div class="field"><label for="settingBenefit1Title">First item title</label><input id="settingBenefit1Title" type="text" maxlength="100"></div><div class="field"><label for="settingBenefit1Text">First item description</label><input id="settingBenefit1Text" type="text" maxlength="160"></div><div class="field"><label for="settingBenefit2Title">Second item title</label><input id="settingBenefit2Title" type="text" maxlength="100"></div><div class="field"><label for="settingBenefit2Text">Second item description</label><input id="settingBenefit2Text" type="text" maxlength="160"></div><div class="field"><label for="settingBenefit3Title">Third item title</label><input id="settingBenefit3Title" type="text" maxlength="100"></div><div class="field"><label for="settingBenefit3Text">Third item description</label><input id="settingBenefit3Text" type="text" maxlength="160"></div><label class="check-row full"><input id="settingShowBenefits" type="checkbox"><span><strong>Show benefit strip</strong><small>Display these three items on the homepage.</small></span></label></div></div>
+          <div class="form-section"><h2>Colours & visible sections</h2><p>Pick your theme colours or hide sections you do not need.</p><div class="form-grid three"><div class="field"><label for="settingPrimaryColor">Main dark colour</label><input id="settingPrimaryColor" type="color"></div><div class="field"><label for="settingSecondaryColor">Secondary colour</label><input id="settingSecondaryColor" type="color"></div><div class="field"><label for="settingAccentColor">Highlight colour</label><input id="settingAccentColor" type="color"></div><label class="check-row"><input id="settingShowPlan" type="checkbox"><span><strong>Show study plan</strong><small>Display the interactive checklist on the homepage.</small></span></label><label class="check-row"><input id="settingShowSubjects" type="checkbox"><span><strong>Show subject cards</strong><small>Display the browse-by-subject section.</small></span></label><label class="check-row"><input id="settingShowMethod" type="checkbox"><span><strong>Show study method</strong><small>Display the read–practice–revise section.</small></span></label></div></div>
+          <div class="form-actions"><button class="button button-primary" id="saveSettingsButton" type="submit">Save & publish changes</button><a class="button button-outline" href="index.html" target="_blank" rel="noopener">Preview website <svg class="icon"><use href="#icon-external"></use></svg></a></div><p class="hint">Students will see the changes after reloading the public website.</p>
+        </form>
+      </section>
+
+      <section class="tab-panel" id="tab-subjects" hidden>
+        <div class="page-head"><div><p class="eyebrow">Organise your library</p><h1>Subject sections.</h1><p>Add, rename, recolour or reorder the subject cards.</p></div><div class="head-actions"><button class="button button-primary" id="addSubjectButton" type="button"><svg class="icon"><use href="#icon-plus"></use></svg>Add subject</button></div></div>
+        <div id="subjectList"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-materials" hidden>
+        <div class="page-head"><div><p class="eyebrow">Notes, practice & PDFs</p><h1>Study materials.</h1><p>Create resources, upload PDFs and control what students can see.</p></div><div class="head-actions"><button class="button button-outline" id="importStarterButton" type="button">Import starter materials</button><button class="button button-primary" id="addMaterialButton" type="button"><svg class="icon"><use href="#icon-plus"></use></svg>Add material</button></div></div>
+        <div class="panel-title"><div><h2>All resources</h2><p id="materialTableSummary">Loading materials…</p></div><label class="search-box"><svg class="icon"><use href="#icon-search"></use></svg><input id="materialSearch" type="search" placeholder="Search materials…" aria-label="Search admin materials"></label></div>
+        <div id="materialList"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="small" id="subjectDialog">
+    <div class="dialog-head"><h2 id="subjectDialogTitle">Add subject</h2><button class="icon-button" type="button" data-close-dialog="subjectDialog" aria-label="Close"><svg class="icon"><use href="#icon-close"></use></svg></button></div>
+    <form class="dialog-body" id="subjectForm"><input id="subjectId" type="hidden"><div class="form-grid"><div class="field full"><label for="subjectName">Subject name</label><input id="subjectName" type="text" maxlength="80" required placeholder="For example, Biology"></div><div class="field"><label for="subjectIcon">Icon</label><select id="subjectIcon"><option value="book">Book</option><option value="math">Mathematics</option><option value="flask">Science</option><option value="language">Language</option><option value="globe">Globe</option><option value="code">Computer code</option><option value="spark">Spark</option></select></div><div class="field"><label for="subjectColor">Card colour</label><input id="subjectColor" type="color" value="#e3efe8"></div><div class="field full"><label for="subjectPosition">Display order</label><input id="subjectPosition" type="number" min="0" max="999" value="10" required><small>Lower numbers appear first.</small></div></div><div class="dialog-actions"><button class="button button-outline" type="button" data-close-dialog="subjectDialog">Cancel</button><button class="button button-primary" id="saveSubjectButton" type="submit">Save subject</button></div></form>
+  </dialog>
+
+  <dialog id="materialDialog">
+    <div class="dialog-head"><h2 id="materialDialogTitle">Add study material</h2><button class="icon-button" type="button" data-close-dialog="materialDialog" aria-label="Close"><svg class="icon"><use href="#icon-close"></use></svg></button></div>
+    <form class="dialog-body" id="materialForm">
+      <input id="materialId" type="hidden">
+      <div class="form-grid">
+        <div class="field full"><label for="materialTitle">Title *</label><input id="materialTitle" type="text" maxlength="180" required placeholder="For example, Class 8 Algebra Notes"></div>
+        <div class="field"><label for="materialSubject">Subject *</label><select id="materialSubject" required></select></div><div class="field"><label for="materialClass">Class *</label><select id="materialClass" required><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option><option value="11">Class 11</option><option value="12">Class 12</option></select></div>
+        <div class="field"><label for="materialType">Material type</label><select id="materialType"><option>Notes</option><option>Practice</option><option>Revision</option></select></div><div class="field"><label for="materialTime">Reading / practice time</label><input id="materialTime" type="text" maxlength="50" value="10 min read" placeholder="10 min read"></div>
+        <div class="field full"><label for="materialDescription">Short card description *</label><textarea id="materialDescription" required placeholder="A short summary students will see on the resource card."></textarea></div>
+        <div class="field full"><label for="materialIntro">Introduction</label><textarea id="materialIntro" placeholder="Introduce the topic in a few clear sentences."></textarea></div>
+        <div class="field full"><label for="materialPoints">Key ideas</label><textarea class="tall" id="materialPoints" placeholder="Heading | Clear explanation&#10;Another idea | Another explanation"></textarea><small>Put one idea per line. Separate its heading and explanation with |.</small></div>
+        <div class="field full"><label for="materialExample">Worked example</label><textarea id="materialExample" placeholder="Add a worked example or practice answer."></textarea></div>
+        <div class="field full"><label for="materialTip">Study tip</label><textarea id="materialTip" placeholder="Add a useful study tip."></textarea></div>
+        <div class="field full"><span class="field-label">PDF material (optional)</span><div class="current-pdf" id="currentPdf" hidden><a id="currentPdfLink" href="#" target="_blank" rel="noopener">Current PDF</a><button class="button button-danger button-small" id="removePdfButton" type="button">Remove PDF</button></div><input id="materialPdf" type="file" accept="application/pdf,.pdf"><small>PDF only, maximum 10 MB. Uploading a new file replaces the current PDF.</small></div>
+        <label class="check-row full"><input id="materialPublished" type="checkbox" checked><span><strong>Publish to students</strong><small>Turn this off to save a private draft in the admin dashboard.</small></span></label>
+      </div>
+      <div class="dialog-actions"><button class="button button-outline" type="button" data-close-dialog="materialDialog">Cancel</button><button class="button button-primary" id="saveMaterialButton" type="submit">Save material</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="supabase-config.js"></script>
+  <script src="supabase.min.js"></script>
+  <script src="starter-data.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const config = window.SUPABASE_CONFIG || {};
+    const configured = Boolean(window.supabase && config.url && config.anonKey && !config.url.includes("YOUR_") && !config.anonKey.includes("YOUR_"));
+    const client = configured ? window.supabase.createClient(config.url, config.anonKey) : null;
+    const subjectDefaults = {
+      "Mathematics": ["math", "#dff38b"], "Science": ["flask", "#ffcdb8"], "English": ["language", "#f2cc68"],
+      "Social Science": ["globe", "#cfe2f4"], "Computer Science": ["code", "#ded7f2"]
+    };
+    let currentUser = null;
+    let settings = null;
+    let subjects = [];
+    let materials = [];
+    let toastTimer;
+    let removeCurrentPdf = false;
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[character]);
+    }
+    function showToast(message, isError = false) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.toggle("error", isError);
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+    function errorMessage(error) { return error && error.message ? error.message : String(error || "Something went wrong"); }
+    function setButtonBusy(button, busy, busyText = "Saving…") {
+      if (busy) { button.dataset.originalText = button.textContent; button.textContent = busyText; }
+      else { button.textContent = button.dataset.originalText || button.textContent; }
+      button.disabled = busy;
+    }
+    function publicPdfUrl(path) { return path ? client.storage.from("materials").getPublicUrl(path).data.publicUrl : ""; }
+    function subjectName(id) { const subject = subjects.find(item => item.id === id); return subject ? subject.name : "Unknown subject"; }
+
+    function showLogin(message = "") {
+      currentUser = null;
+      $("adminApp").hidden = true;
+      $("loginView").hidden = false;
+      $("loginMessage").hidden = !message;
+      $("loginMessage").textContent = message;
+      $("loginPassword").value = "";
+    }
+
+    async function verifyAdmin(user) {
+      const { data, error } = await client.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
+      if (error || !data) {
+        await client.auth.signOut();
+        showLogin(error ? `Could not verify admin access: ${errorMessage(error)}` : "This login is valid, but it is not on the approved admin list. Follow the admin-allowlist step in README.md.");
+        return;
+      }
+      currentUser = user;
+      $("loginView").hidden = true;
+      $("adminApp").hidden = false;
+      $("adminEmail").textContent = user.email || "Admin";
+      $("adminInitial").textContent = (user.email || "A").charAt(0);
+      await loadDashboard();
+    }
+
+    async function loadDashboard() {
+      document.querySelector(".admin-main").classList.add("loading");
+      try {
+        const [settingsResult, subjectsResult, materialsResult] = await Promise.all([
+          client.from("site_settings").select("*").eq("id", 1).maybeSingle(),
+          client.from("subjects").select("*").order("position", { ascending: true }),
+          client.from("materials").select("*").order("created_at", { ascending: false })
+        ]);
+        if (settingsResult.error) throw settingsResult.error;
+        if (subjectsResult.error) throw subjectsResult.error;
+        if (materialsResult.error) throw materialsResult.error;
+        settings = settingsResult.data;
+        subjects = subjectsResult.data || [];
+        materials = materialsResult.data || [];
+        renderAll();
+      } catch (error) {
+        showToast(`Could not load dashboard: ${errorMessage(error)}`, true);
+      } finally {
+        document.querySelector(".admin-main").classList.remove("loading");
+      }
+    }
+
+    function renderAll() {
+      $("materialCount").textContent = materials.length;
+      $("publishedCount").textContent = `${materials.filter(item => item.published).length} published`;
+      $("subjectCount").textContent = subjects.length;
+      $("pdfCount").textContent = materials.filter(item => item.pdf_path).length;
+      $("materialTableSummary").textContent = `${materials.length} total · ${materials.filter(item => item.published).length} published · ${materials.filter(item => !item.published).length} drafts`;
+      fillSettingsForm();
+      renderSubjects();
+      renderMaterials();
+      renderRecentMaterials();
+      updateSubjectOptions();
+    }
+
+    function fillSettingsForm() {
+      if (!settings) return;
+      $("settingSiteName").value = settings.site_name || "RaminSTUDY";
+      $("settingFooterTagline").value = settings.footer_tagline || "";
+      $("settingHeroEyebrow").value = settings.hero_eyebrow || "";
+      $("settingHeroTitle").value = settings.hero_title || "";
+      $("settingHeroHighlight").value = settings.hero_highlight || "";
+      $("settingHeroDescription").value = settings.hero_description || "";
+      $("settingSubjectsTitle").value = settings.subjects_title || "";
+      $("settingLibraryTitle").value = settings.library_title || "";
+      $("settingBenefit1Title").value = settings.benefit1_title || "Always free";
+      $("settingBenefit1Text").value = settings.benefit1_text || "No subscription or sign-up";
+      $("settingBenefit2Title").value = settings.benefit2_title || "Classes 6–12";
+      $("settingBenefit2Text").value = settings.benefit2_text || "Organised and easy to find";
+      $("settingBenefit3Title").value = settings.benefit3_title || "Learn anywhere";
+      $("settingBenefit3Text").value = settings.benefit3_text || "Phone, tablet or computer";
+      $("settingShowBenefits").checked = settings.show_benefits !== false;
+      $("settingPrimaryColor").value = settings.primary_color || "#123c34";
+      $("settingSecondaryColor").value = settings.secondary_color || "#176b57";
+      $("settingAccentColor").value = settings.accent_color || "#dff38b";
+      $("settingShowPlan").checked = settings.show_study_plan !== false;
+      $("settingShowSubjects").checked = settings.show_subjects !== false;
+      $("settingShowMethod").checked = settings.show_method !== false;
+    }
+
+    function materialRow(item) {
+      const pdfBadge = item.pdf_path ? `<a class="badge pdf" href="${escapeHtml(publicPdfUrl(item.pdf_path))}" target="_blank" rel="noopener">PDF</a>` : "";
+      return `<tr><td class="table-title"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.description || "No description")}</small></td><td>${escapeHtml(subjectName(item.subject_id))}</td><td>Class ${Number(item.class_level)}</td><td><span class="badge ${item.published ? "" : "draft"}">${item.published ? "Published" : "Draft"}</span> ${pdfBadge}</td><td><div class="row-actions"><button class="icon-button" type="button" data-toggle-material="${item.id}" title="${item.published ? "Unpublish" : "Publish"}" aria-label="${item.published ? "Unpublish" : "Publish"} ${escapeHtml(item.title)}"><svg class="icon"><use href="#icon-eye"></use></svg></button><button class="icon-button" type="button" data-edit-material="${item.id}" title="Edit" aria-label="Edit ${escapeHtml(item.title)}"><svg class="icon"><use href="#icon-edit"></use></svg></button><button class="icon-button danger" type="button" data-delete-material="${item.id}" title="Delete" aria-label="Delete ${escapeHtml(item.title)}"><svg class="icon"><use href="#icon-trash"></use></svg></button></div></td></tr>`;
+    }
+
+    function materialTable(rows) {
+      if (!rows.length) return `<div class="panel empty"><strong>No study materials found</strong>Add a material or import the starter library to get started.</div>`;
+      return `<div class="table-wrap"><table><thead><tr><th>Material</th><th>Subject</th><th>Class</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>${rows.map(materialRow).join("")}</tbody></table></div>`;
+    }
+
+    function renderMaterials() {
+      const query = $("materialSearch").value.trim().toLowerCase();
+      const rows = materials.filter(item => [item.title, item.description, subjectName(item.subject_id), item.type, `class ${item.class_level}`].join(" ").toLowerCase().includes(query));
+      $("materialList").innerHTML = materialTable(rows);
+    }
+
+    function renderRecentMaterials() {
+      $("recentMaterials").innerHTML = materialTable(materials.slice(0, 5));
+    }
+
+    function renderSubjects() {
+      if (!subjects.length) {
+        $("subjectList").innerHTML = `<div class="panel empty"><strong>No subjects yet</strong>Add your first subject section.</div>`;
+        return;
+      }
+      $("subjectList").innerHTML = `<div class="table-wrap"><table><thead><tr><th>Subject</th><th>Icon</th><th>Order</th><th>Materials</th><th style="text-align:right">Actions</th></tr></thead><tbody>${subjects.map(subject => `<tr><td><div class="subject-cell"><span class="color-dot" style="background:${escapeHtml(subject.color)}"></span><strong>${escapeHtml(subject.name)}</strong></div></td><td>${escapeHtml(subject.icon)}</td><td>${Number(subject.position)}</td><td>${materials.filter(item => item.subject_id === subject.id).length}</td><td><div class="row-actions"><button class="icon-button" type="button" data-edit-subject="${subject.id}" aria-label="Edit ${escapeHtml(subject.name)}"><svg class="icon"><use href="#icon-edit"></use></svg></button><button class="icon-button danger" type="button" data-delete-subject="${subject.id}" aria-label="Delete ${escapeHtml(subject.name)}"><svg class="icon"><use href="#icon-trash"></use></svg></button></div></td></tr>`).join("")}</tbody></table></div>`;
+    }
+
+    function updateSubjectOptions(selectedId = "") {
+      $("materialSubject").innerHTML = subjects.length ? subjects.map(subject => `<option value="${subject.id}">${escapeHtml(subject.name)}</option>`).join("") : `<option value="">Create a subject first</option>`;
+      if (selectedId) $("materialSubject").value = selectedId;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-panel").forEach(panel => panel.hidden = panel.id !== `tab-${tab}`);
+      document.querySelectorAll("[data-tab]").forEach(button => button.classList.toggle("active", button.dataset.tab === tab));
+      const titles = { overview:"Admin overview", appearance:"Text & appearance", subjects:"Manage subjects", materials:"Manage study materials" };
+      $("topbarTitle").textContent = titles[tab] || "Admin";
+      window.scrollTo({ top:0, behavior:"smooth" });
+    }
+
+    function openSubjectDialog(id = "") {
+      const subject = subjects.find(item => item.id === id);
+      $("subjectDialogTitle").textContent = subject ? "Edit subject" : "Add subject";
+      $("subjectId").value = subject ? subject.id : "";
+      $("subjectName").value = subject ? subject.name : "";
+      $("subjectIcon").value = subject ? subject.icon : "book";
+      $("subjectColor").value = subject ? subject.color : "#e3efe8";
+      $("subjectPosition").value = subject ? subject.position : (subjects.length + 1) * 10;
+      $("subjectDialog").showModal();
+    }
+
+    function openMaterialDialog(id = "") {
+      if (!subjects.length) { showToast("Create at least one subject before adding a material.", true); switchTab("subjects"); return; }
+      const item = materials.find(material => material.id === id);
+      $("materialForm").reset();
+      removeCurrentPdf = false;
+      $("materialDialogTitle").textContent = item ? "Edit study material" : "Add study material";
+      $("materialId").value = item ? item.id : "";
+      $("materialTitle").value = item ? item.title : "";
+      updateSubjectOptions(item ? item.subject_id : subjects[0].id);
+      $("materialClass").value = item ? item.class_level : "8";
+      $("materialType").value = item ? item.type : "Notes";
+      $("materialTime").value = item ? item.time : "10 min read";
+      $("materialDescription").value = item ? item.description : "";
+      $("materialIntro").value = item ? item.intro : "";
+      $("materialPoints").value = item && Array.isArray(item.points) ? item.points.map(point => `${point[0]} | ${point[1]}`).join("\n") : "";
+      $("materialExample").value = item ? item.example : "";
+      $("materialTip").value = item ? item.tip : "";
+      $("materialPublished").checked = item ? item.published : true;
+      $("currentPdf").hidden = !(item && item.pdf_path);
+      if (item && item.pdf_path) {
+        $("currentPdfLink").href = publicPdfUrl(item.pdf_path);
+        $("currentPdfLink").textContent = item.pdf_name || "Open current PDF";
+      }
+      $("materialDialog").showModal();
+    }
+
+    function parsePoints(value) {
+      return value.split("\n").map(line => line.trim()).filter(Boolean).map(line => {
+        const divider = line.indexOf("|");
+        return divider === -1 ? ["Key idea", line] : [line.slice(0, divider).trim() || "Key idea", line.slice(divider + 1).trim()];
+      });
+    }
+
+    async function uploadPdf(file) {
+      if (!file) return null;
+      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) throw new Error("Please choose a PDF file.");
+      if (file.size > 10 * 1024 * 1024) throw new Error("The PDF must be 10 MB or smaller.");
+      const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "material.pdf";
+      const path = `pdfs/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+      const { error } = await client.storage.from("materials").upload(path, file, { contentType:"application/pdf", upsert:false });
+      if (error) throw error;
+      return { path, name:file.name };
+    }
+
+    async function removeStoredPdf(path) {
+      if (!path) return;
+      const { error } = await client.storage.from("materials").remove([path]);
+      if (error) console.warn("Could not remove old PDF:", error);
+    }
+
+    $("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!configured) return;
+      const button = $("loginButton");
+      setButtonBusy(button, true, "Signing in…");
+      $("loginMessage").hidden = true;
+      try {
+        const { error } = await client.auth.signInWithPassword({ email:$("loginEmail").value.trim(), password:$("loginPassword").value });
+        if (error) throw error;
+        const { data:{ session } } = await client.auth.getSession();
+        if (session) await verifyAdmin(session.user);
+      } catch (error) {
+        $("loginMessage").textContent = errorMessage(error);
+        $("loginMessage").hidden = false;
+      } finally { setButtonBusy(button, false); }
+    });
+
+    async function signOut() { await client.auth.signOut(); showLogin(); }
+    $("signOutButton").addEventListener("click", signOut);
+    $("mobileSignOut").addEventListener("click", signOut);
+    document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => switchTab(button.dataset.tab)));
+    document.querySelectorAll("[data-quick-action]").forEach(button => button.addEventListener("click", () => {
+      const action = button.dataset.quickAction;
+      if (action === "material") openMaterialDialog();
+      else if (action === "subject") openSubjectDialog();
+      else switchTab(action);
+    }));
+    document.querySelectorAll("[data-close-dialog]").forEach(button => button.addEventListener("click", () => $(button.dataset.closeDialog).close()));
+    document.querySelectorAll("dialog").forEach(dialog => dialog.addEventListener("click", event => {
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    }));
+
+    $("addSubjectButton").addEventListener("click", () => openSubjectDialog());
+    $("addMaterialButton").addEventListener("click", () => openMaterialDialog());
+    $("materialSearch").addEventListener("input", renderMaterials);
+    $("removePdfButton").addEventListener("click", () => { removeCurrentPdf = true; $("currentPdf").hidden = true; $("materialPdf").value = ""; showToast("The PDF will be removed when you save."); });
+
+    $("subjectList").addEventListener("click", async event => {
+      const edit = event.target.closest("[data-edit-subject]");
+      const remove = event.target.closest("[data-delete-subject]");
+      if (edit) openSubjectDialog(edit.dataset.editSubject);
+      if (remove) {
+        const item = subjects.find(subject => subject.id === remove.dataset.deleteSubject);
+        const count = materials.filter(material => material.subject_id === item.id).length;
+        if (count) { showToast(`Move or delete the ${count} materials in this subject first.`, true); return; }
+        if (!confirm(`Delete the subject “${item.name}”?`)) return;
+        const { error } = await client.from("subjects").delete().eq("id", item.id);
+        if (error) showToast(errorMessage(error), true);
+        else { showToast("Subject deleted"); await loadDashboard(); }
+      }
+    });
+
+    async function handleMaterialAction(event) {
+      const edit = event.target.closest("[data-edit-material]");
+      const remove = event.target.closest("[data-delete-material]");
+      const toggle = event.target.closest("[data-toggle-material]");
+      if (edit) openMaterialDialog(edit.dataset.editMaterial);
+      if (toggle) {
+        const item = materials.find(material => material.id === toggle.dataset.toggleMaterial);
+        const { error } = await client.from("materials").update({ published:!item.published }).eq("id", item.id);
+        if (error) showToast(errorMessage(error), true);
+        else { showToast(item.published ? "Moved to drafts" : "Published to students"); await loadDashboard(); }
+      }
+      if (remove) {
+        const item = materials.find(material => material.id === remove.dataset.deleteMaterial);
+        if (!confirm(`Permanently delete “${item.title}” and its PDF, if attached?`)) return;
+        const { error } = await client.from("materials").delete().eq("id", item.id);
+        if (error) showToast(errorMessage(error), true);
+        else { await removeStoredPdf(item.pdf_path); showToast("Material deleted"); await loadDashboard(); }
+      }
+    }
+    $("materialList").addEventListener("click", handleMaterialAction);
+    $("recentMaterials").addEventListener("click", handleMaterialAction);
+
+    $("subjectForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("saveSubjectButton");
+      setButtonBusy(button, true);
+      const id = $("subjectId").value;
+      const payload = { name:$("subjectName").value.trim(), icon:$("subjectIcon").value, color:$("subjectColor").value, position:Number($("subjectPosition").value) };
+      try {
+        const result = id ? await client.from("subjects").update(payload).eq("id", id) : await client.from("subjects").insert(payload);
+        if (result.error) throw result.error;
+        $("subjectDialog").close();
+        showToast(id ? "Subject updated" : "Subject added");
+        await loadDashboard();
+      } catch (error) { showToast(errorMessage(error), true); }
+      finally { setButtonBusy(button, false); }
+    });
+
+    $("materialForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("saveMaterialButton");
+      setButtonBusy(button, true);
+      const id = $("materialId").value;
+      const original = materials.find(item => item.id === id);
+      let uploaded = null;
+      try {
+        const payload = {
+          subject_id:$("materialSubject").value, title:$("materialTitle").value.trim(), class_level:Number($("materialClass").value),
+          type:$("materialType").value, time:$("materialTime").value.trim() || "10 min read", description:$("materialDescription").value.trim(),
+          intro:$("materialIntro").value.trim(), points:parsePoints($("materialPoints").value), example:$("materialExample").value.trim(),
+          tip:$("materialTip").value.trim(), published:$("materialPublished").checked
+        };
+        const file = $("materialPdf").files[0];
+        uploaded = await uploadPdf(file);
+        if (uploaded) { payload.pdf_path = uploaded.path; payload.pdf_name = uploaded.name; }
+        else if (removeCurrentPdf) { payload.pdf_path = null; payload.pdf_name = null; }
+        const result = id ? await client.from("materials").update(payload).eq("id", id) : await client.from("materials").insert(payload);
+        if (result.error) throw result.error;
+        if (original && original.pdf_path && (uploaded || removeCurrentPdf)) await removeStoredPdf(original.pdf_path);
+        $("materialDialog").close();
+        showToast(id ? "Material updated" : "Material added");
+        await loadDashboard();
+      } catch (error) {
+        if (uploaded) await removeStoredPdf(uploaded.path);
+        showToast(errorMessage(error), true);
+      } finally { setButtonBusy(button, false); }
+    });
+
+    $("settingsForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("saveSettingsButton");
+      setButtonBusy(button, true, "Publishing…");
+      const payload = {
+        site_name:$("settingSiteName").value.trim(), footer_tagline:$("settingFooterTagline").value.trim(), hero_eyebrow:$("settingHeroEyebrow").value.trim(),
+        hero_title:$("settingHeroTitle").value.trim(), hero_highlight:$("settingHeroHighlight").value.trim(), hero_description:$("settingHeroDescription").value.trim(),
+        subjects_title:$("settingSubjectsTitle").value.trim(), library_title:$("settingLibraryTitle").value.trim(), primary_color:$("settingPrimaryColor").value,
+        benefit1_title:$("settingBenefit1Title").value.trim(), benefit1_text:$("settingBenefit1Text").value.trim(),
+        benefit2_title:$("settingBenefit2Title").value.trim(), benefit2_text:$("settingBenefit2Text").value.trim(),
+        benefit3_title:$("settingBenefit3Title").value.trim(), benefit3_text:$("settingBenefit3Text").value.trim(),
+        show_benefits:$("settingShowBenefits").checked,
+        secondary_color:$("settingSecondaryColor").value, accent_color:$("settingAccentColor").value, show_study_plan:$("settingShowPlan").checked,
+        show_subjects:$("settingShowSubjects").checked, show_method:$("settingShowMethod").checked
+      };
+      try {
+        const { data, error } = await client.from("site_settings").update(payload).eq("id", 1).select().single();
+        if (error) throw error;
+        settings = data;
+        showToast("Website changes published");
+      } catch (error) { showToast(errorMessage(error), true); }
+      finally { setButtonBusy(button, false); }
+    });
+
+    $("importStarterButton").addEventListener("click", async () => {
+      const starters = window.STARTER_RESOURCES || [];
+      if (!starters.length) { showToast("Starter data is unavailable.", true); return; }
+      if (!confirm("Import any missing starter materials? Existing materials with the same title and class will be skipped.")) return;
+      const button = $("importStarterButton");
+      setButtonBusy(button, true, "Importing…");
+      try {
+        const missingSubjects = [...new Set(starters.map(item => item.subject))].filter(name => !subjects.some(subject => subject.name === name));
+        for (const name of missingSubjects) {
+          const defaults = subjectDefaults[name] || ["book", "#e3efe8"];
+          const { data, error } = await client.from("subjects").insert({ name, icon:defaults[0], color:defaults[1], position:(subjects.length + 1) * 10 }).select().single();
+          if (error) throw error;
+          subjects.push(data);
+        }
+        const existing = new Set(materials.map(item => `${item.title.toLowerCase()}|${item.class_level}`));
+        const rows = starters.filter(item => !existing.has(`${item.title.toLowerCase()}|${item.classLevel}`)).map(item => ({
+          subject_id:subjects.find(subject => subject.name === item.subject).id, title:item.title, class_level:item.classLevel, type:item.type,
+          time:item.time, description:item.description, intro:item.intro, points:item.points, example:item.example, tip:item.tip, published:true
+        }));
+        if (!rows.length) { showToast("All starter materials are already imported."); return; }
+        for (let index = 0; index < rows.length; index += 10) {
+          const { error } = await client.from("materials").insert(rows.slice(index, index + 10));
+          if (error) throw error;
+        }
+        showToast(`${rows.length} starter materials imported`);
+        await loadDashboard();
+      } catch (error) { showToast(`Import failed: ${errorMessage(error)}`, true); }
+      finally { setButtonBusy(button, false); }
+    });
+
+    async function initialise() {
+      if (!configured) {
+        $("setupNotice").hidden = false;
+        $("loginEmail").disabled = true;
+        $("loginPassword").disabled = true;
+        $("loginButton").disabled = true;
+        return;
+      }
+      const { data:{ session }, error } = await client.auth.getSession();
+      if (error) { showLogin(errorMessage(error)); return; }
+      if (session) await verifyAdmin(session.user);
+    }
+    initialise();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6404de03df43977',t:'MTc5NjI3NzEzNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6404de03df43977',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
